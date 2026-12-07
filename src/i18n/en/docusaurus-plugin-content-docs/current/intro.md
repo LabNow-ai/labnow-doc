@@ -4,9 +4,9 @@ sidebar_position: 01
 
 # LabNow Tutorial - Quick Start
 
-## Your Swiss Army Knife for AI & Data Science
+## A platform where people and AI Agents work together
 
-In a nutshell, `LabNow` ( [DockerHub](https://hub.docker.com/u/LabNow/) | [GitHub](https://github.com/LabNow-ai/) ) is an **out-of-box Data Science / AI environment and platform** at your fingertip which you would love 💕.
+`LabNow` ( [DockerHub](https://hub.docker.com/u/LabNow/) | [GitHub](https://github.com/LabNow-ai/) ) is a platform where people and AI Agents work together. It provides ready-to-use, customizable, container-based open-source environments and tools for AI and data science work.
 
 With Docker and `LabNow`, you
 

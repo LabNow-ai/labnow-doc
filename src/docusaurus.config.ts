@@ -16,7 +16,7 @@ export default {
   url: 'https://doc.labnow.ai', // production url of the site
 
   favicon: 'img/logo.svg',
-  tagline: 'One-stop AI and Data Science Platform',
+  tagline: 'A platform where people and AI Agents work together',
 
   // Set the /<baseUrl>/ pathname under which your site is served
   // For GitHub pages deployment, it is often '/<projectName>/'

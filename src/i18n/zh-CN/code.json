@@ -12,7 +12,7 @@
     "message": "平台定位"
   },
   "homepage.header.panel.title": {
-    "message": "为 AI 与数据科学团队打造"
+    "message": "人与 AI Agent 协同工作的空间"
   },
   "homepage.header.panel.item1": {
     "message": "提供 JupyterLab、RStudio、VS Code 的云端 IDE"
@@ -27,7 +27,7 @@
     "message": "LabNow.ai"
   },
   "homepage.layout.description": {
-    "message": "一站式 AI 与数据科学平台。"
+    "message": "LabNow 是人与 AI Agent 协同工作的平台。"
   },
   "homepage.features.1.title": {
     "message": "浏览器中的云端 IDE"
@@ -60,6 +60,6 @@
     "message": "核心能力"
   },
   "homepage.features.section.title": {
-    "message": "你和你的 AI Agent 的瑞士军刀"
+    "message": "人与 AI Agent 协同工作的平台"
   }
 }

@@ -4,9 +4,9 @@ sidebar_position: 02
 
 # LabNow使用指引
 
-## AI/数据科学的瑞士军刀
+## 人与 AI Agent 协同工作的平台
 
-AI/数据科学的瑞士军刀——LabNow提供了一站式、开箱即用、可自由定制的，基于容器的、开源AI/数据科学开发、分析工具。
+LabNow 是人与 AI Agent 协同工作的平台。平台提供基于容器的开源 AI 与数据科学开发、分析环境，可开箱即用并按需定制。
 
 LabNow将常见的、最新的开放数据科学环境和工具封装成为了容器镜像，你无需进行繁琐的环境配置即可快速开始AI/数据科学的工程，同时能够方便地复现与分享您的研究工作。您可以在LabNow中使用Jupyter Notebook/JupyterLab中运行Python, R, OpenJDK, NodeJS, Go, Julia, Rust等语言，LabNow也封装了VS Code, R-Studio等工具。使用LabNow，您可以：
 

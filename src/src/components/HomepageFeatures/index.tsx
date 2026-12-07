@@ -93,7 +93,7 @@ export default function HomepageFeatures() {
           <Heading as="h2" className={styles.sectionTitle}>
             {T({
               id: 'homepage.features.section.title',
-              message: 'The Swiss Army knife for Your Data Science Work and Your AI Agents',
+              message: 'A platform where people and AI Agents work together',
             })}
           </Heading>
         </div>

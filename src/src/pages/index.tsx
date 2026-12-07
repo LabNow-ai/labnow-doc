@@ -51,7 +51,7 @@ function HomepageHeader() {
           <Heading as="h2" className={styles.panelTitle}>
             {translate({
               id: 'homepage.header.panel.title',
-              message: 'Built for AI and Data Science teams',
+              message: 'A platform where people and AI Agents work together',
             })}
           </Heading>
           <ul className={styles.panelList}>
@@ -89,7 +89,7 @@ export default function Home() {
       })}
       description={translate({
         id: 'homepage.layout.description',
-        message: 'One-stop AI and Data Science Platform.',
+        message: 'A platform where people and AI Agents work together.',
       })}>
       <HomepageHeader />
       <main>
