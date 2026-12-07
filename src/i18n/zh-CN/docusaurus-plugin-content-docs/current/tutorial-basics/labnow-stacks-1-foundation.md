@@ -2,59 +2,33 @@
 sidebar_position: 11
 ---
 
-# LabNow Stacks - Lab Foundation
+# LabNow Stacks - Foundation
 
-LabNow [Lab Foundation](https://github.com/LabNow-ai/lab-foundation) provides the following docker image stacks:
+[Lab Foundation 构建工作流](https://github.com/LabNow-ai/lab-foundation/blob/main/.github/workflows/build-docker.yml)定义了以下标准镜像。GPU 镜像已单独整理在 [GPU Stacks](labnow-stacks-2-gpu.md)。
 
-## Base Images
+## 基础与语言环境
 
-<details>
-  <summary> 👉 Click here to see a list of Docker Images for basic developing</summary>
+| 镜像 | 工作流定义的内容 |
+|:--|:--|
+| `atom` | 基于 Ubuntu 的基础镜像，包含基础工具。 |
+| `base` | 常用系统工具与 Python 3.13；工作流将 `python-3.13` 别名为 `base`。 |
+| `python-3.7`、`python-3.13`、`python-3.14` | 对应版本的 Python 基础镜像。 |
+| `node`、`bun` | Node.js 与 Bun 环境。 |
+| `jdk` | Java 镜像，构建 JDK 8、17、25、27；`jdk` 别名指向 JDK 17。 |
+| `go`、`go-stack` | Go 环境；`go-stack` 还包含基础 Node.js 环境。 |
+| `julia`、`rust` | Julia 与 Rust 环境。 |
 
-| Image Name (Feature Spectrum) |             DockerHub Link             |  Based On |                                                                                                                                                Description                                                                                                           |
-|:-----------------------------:|:--------------------------------------:|:---------:|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-|              atom             | https://hub.docker.com/r/LabNow/atom     | ubuntu    | (Not for final usage, add basic utilities based on `ubuntu`.)                                                                                                                                                                                                        |
-|              base             | https://hub.docker.com/r/LabNow/base     | LabNow/atom | The image add some basic OS libs and Python3 (conda), as well as tini.                                                                                                                                                                                               |
-|              node             | https://hub.docker.com/r/LabNow/node     | LabNow/base | Minimal NodeJS environment (including npm and yarn).                                                                                                                                                                                                                 |
-|              jdk              | https://hub.docker.com/r/LabNow/jdk      | LabNow/base | Minimal Java environment (OpenJDK)                                                                                                                                                                                                                                   |
-|               go              | https://hub.docker.com/r/LabNow/go       | LabNow/base | Minimal Golang environment.                                                                                                                                                                                                                                          |
-|             julia             | https://hub.docker.com/r/LabNow/julia    | LabNow/base | Minimal Julia environment.                                                                                                                                                                                                                                           |
-|        full-stack             | https://hub.docker.com/r/LabNow/core     | LabNow/base | ➕ Full Python environment (data + nlp + cv + chem + tensorflow + pytorch)<br/> ➕ Full R environment (datascience + RStudio + RShiny) + LaTex <br/> ➕ Base NodeJS environment <br/> ➕ Base Java environment (OpenJDK + maven) <br/> ➕ Minimal Julia environment   |
+## 标准软件栈
 
-</details>
+| 镜像 | 构建配置与说明 |
+|:--|:--|
+| `core` | 综合 Python、R、Node.js、Java 和 LaTeX 配置，包含 Python 数据科学、数据库、NLP、计算机视觉、化学、TensorFlow 和 PyTorch 配置。 |
+| `py-data` | Python 数据科学、MKL 和数据库配置。 |
+| `py-chem` | Python 数据科学、MKL、化学和 PyTorch 配置。 |
+| `py-std` | Python 数据科学、MKL、数据库、NLP、计算机视觉和化学配置。 |
+| `py-jdk` | Python 标准配置加 Java。 |
+| `r-base`、`r-std` | 基础 R 配置；`r-std` 包含 R 基础与数据科学配置，并带有 Java。 |
+| `data-science-stack` | Python 基础与数据库、R 基础与数据科学、Node.js 和 Julia。 |
+| `full-stack` | Python 基础与数据库、R 基础与数据科学、Node.js、带 Maven 的 Java、Julia、Go 和 Rust。 |
 
-## Data Science Stacks
-
-<details>
-  <summary> 👉 Click here to see a list of Docker Images run on CPUs only</summary>
-
-| Image Name (Feature Spectrum) |             DockerHub Link             |  Based On |                                                                                                                                                Description                                                                                                           |
-|:-----------------------------:|:--------------------------------------:|:---------:|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-|            py-data            | https://hub.docker.com/r/LabNow/py-data  | LabNow/base | Python environment customized for Data Science tasks.                                                                                                                                                                                                                |
-|             py-nlp            | https://hub.docker.com/r/LabNow/py-nlp   | LabNow/base | Python environment customized for NLP tasks.                                                                                                                                                                                                                         |
-|             py-cv             | https://hub.docker.com/r/LabNow/py-cv    | LabNow/base | Python environment customized for Computer Vision tasks.                                                                                                                                                                                                             |
-|            py-chem            | https://hub.docker.com/r/LabNow/py-chem  | LabNow/base | Python environment customized for Computational Chemistry tasks.                                                                                                                                                                                                     |
-|             py-std            | https://hub.docker.com/r/LabNow/py-std   | LabNow/base | Python environment including all the packages mentioned above installed.                                                                                                                                                                                             |
-|             py-jdk            | https://hub.docker.com/r/LabNow/py-jdk   | LabNow/base | `py-std` plus OpenJDK. (no LaTex)                                                                                                                                                                                                                                    |
-|             r-base            | https://hub.docker.com/r/LabNow/r-base   | LabNow/base | Minimal R environment -- no JDK, no R data science packages, no LaTex.                                                                                                                                                                                               |
-|             r-std             | https://hub.docker.com/r/LabNow/r-std    | LabNow/base | Standard R environment for data science -- including popular R data science packages. (OpenJDK included since many R packages need Java, no LaTex.)                                                                                                                  |
-|            r-latex            | https://hub.docker.com/r/LabNow/r-latex  | LabNow/base | `r-std` + LaTex -- this is the full R environment if you do not need RStudio.                                                                                                                                                                                        |
-|            r-studio           | https://hub.docker.com/r/LabNow/r-studio | LabNow/base | Full R environment if you want to use RStudio. `r-latex` + RStudio + RShiny.                                                                                                                                                                                         |
-</details>
-
-## AI Stacks - with NVIDIA GPU support
-
-<details>
-  <summary> 👉 Click here to see a list of Docker Images run on GPUs + CPUs</summary>
-
-| Image Name (Feature Set)  |               DockerHub Link                |     Based On      |                                                     Description                                                      |
-|:-------------------------:|:-------------------------------------------:|:-----------------:|:--------------------------------------------------------------------------------------------------------------------:|
-|            cuda           |   https://hub.docker.com/r/LabNow/cuda_11.7   |     LabNow/base     |                       Version 11.7 of NVIDIA cuda and cudnn libs, including runtime and devel.                       |
-|         cuda_11.2         |   https://hub.docker.com/r/LabNow/cuda_11.2   |     LabNow/base     |                       Version 11.2 of NVIDIA cuda and cudnn libs, including runtime and devel.                       |
-|            tf2            |      https://hub.docker.com/r/LabNow/tf2      |  LabNow/cuda_11.2   |                                   Tensorflow 2.x environment with GPU (cuda 11.2).                                   |
-|           torch           |     https://hub.docker.com/r/LabNow/torch     |    LabNow/torch     |                                    Pytorch 1.x environment with GPU (cuda 11.7).                                     |
-|       torch-cuda112       | https://hub.docker.com/r/LabNow/torch-cuda112 | LabNow/torch-cuda12 |                                    Pytorch 1.x environment with GPU (cuda 10.2).                                     |
-|        core-cuda          |   https://hub.docker.com/r/LabNow/core-cuda   |  LabNow/cuda_11.7   |                                   Tensorflow 2.x + Pytorch environment with cuda.                                    |
-
-
-</details>
+工作流将镜像发布到 `REGISTRY_DST` 指定的仓库（默认为 `quay.io`）。镜像及构建配置可能更新，请以链接中的工作流为准。

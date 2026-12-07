@@ -50,7 +50,7 @@ LabNow封装、整理、维护了一些列的容器镜像，这些镜像包含�
 
 - 选择你的工作目录`WORKDIR`，请使用绝对路径（如`/root`,`/User/me`,`D:/work`）；
 
-- 从 [LabNow镜像功能列表](tutorial-basics/labnow-stacks-1-foundation.md) 中，选择你需要的功能包，如果你的磁盘空间和网速满足要求则推荐CPU用户选择`full`，GPU用户选择`full-cuda`。
+- 从 [Foundation 镜像列表](tutorial-basics/labnow-stacks-1-foundation.md) 中选择合适的镜像，例如 `full-stack`。NVIDIA GPU 工作负载请参阅 [GPU 镜像列表](tutorial-basics/labnow-stacks-2-gpu.md)，其中包括 `full-cuda`。
 
 ### 2.准备下载和启动容器服务
 
@@ -90,7 +90,7 @@ sleep 10s && docker logs LabNow 2>&1|grep token=
 
 - 👉 确保Docker版本在19.03以上并在主机上能正常够运行`nvidia-smi`命令
 - 👉 在`docker run`指令中增加一项: `--gpus all` (位于`--restart=always`之后，旧nvidia-container版本请使用`--runtime nvidia`)
-- 👉 使用`IMG="LabNow/LabNow:full-cuda"`或其他支持cuda的镜像
+- 👉 使用`IMG="LabNow/full-cuda"`或其他支持 CUDA 的镜像
 
 #### Windows用户
 
