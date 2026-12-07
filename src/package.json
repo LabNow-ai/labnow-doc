@@ -1,6 +1,6 @@
 {
-  "name": "doc",
-  "version": "0.1.0",
+  "name": "labnow-doc",
+  "version": "2026.12.07",
   "private": true,
   "scripts": {
     "docusaurus": "docusaurus",
@@ -49,6 +49,6 @@
     ]
   },
   "engines": {
-    "node": ">=20.0"
+    "node": ">=24.0"
   }
 }
