@@ -11,8 +11,6 @@ services:
       - ENV_PROFILE=${ENV_PROFILE:-DEV}
     ports: ["${PORT_WEB:-43000}:3000", "${PORT_APP:-49000}:9000"]
     volumes:
-      - ../../doc:/root/doc:rw
-      - ../../src:/root/src:rw
-      - ../../tool:/root/tool:rw
-    working_dir: /root/src
+      - ../..:/workspaces/doc:rw
+    working_dir: /workspaces/doc
     command: "tail -f /dev/null"

@@ -1,9 +1,50 @@
 import {themes as prismThemes} from 'prism-react-renderer';
+import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
 import type * as Preset from '@docusaurus/preset-classic';
+import remarkWikiLinks from './remark-wiki-links.mjs';
+
+const require = createRequire(`${process.cwd()}/docusaurus.config.ts`);
+const searchThemeEntry = require.resolve('@docusaurus/theme-search-algolia');
+const searchThemeRequire = createRequire(searchThemeEntry);
+const docsPluginClientEntry = searchThemeRequire.resolve(
+  '@docusaurus/plugin-content-docs/client',
+);
+const themeCommonEntry = searchThemeRequire.resolve('@docusaurus/theme-common');
+const themeCommonInternalEntry = searchThemeRequire.resolve(
+  '@docusaurus/theme-common/internal',
+);
+
+type SidebarLocale = {
+  id: string;
+  htmlLang: string;
+};
+
+type SidebarSection = {
+  id: string;
+  sourcePath: string;
+  routeBasePath: string;
+};
+
+type SidebarConfiguration = {
+  siteUrl: string;
+  locales: SidebarLocale[];
+  sections: SidebarSection[];
+};
+
+const sidebarConfiguration = JSON.parse(
+  readFileSync('./sidebar-sections.json', 'utf8'),
+) as SidebarConfiguration;
+const docsSection = sidebarConfiguration.sections.find(({id}) => id === 'docs');
+const blogSection = sidebarConfiguration.sections.find(({id}) => id === 'blog');
+
+if (!docsSection || !blogSection) {
+  throw new Error('Sidebar configuration must define docs and blog sections.');
+}
 
 const github_org = 'LabNow-ai';
 const github_repo = 'doc-labnow';
-const github_dir = 'src';
+const github_dir = 'web';
 const name_brand = 'LabNow';
 const ga_tracking_id = 'G-BL1B7QW4VB';
 const gtm_container_id = 'GTM-T9X96FS3';
@@ -13,7 +54,7 @@ const docsearch_index_name = process.env.DOCSEARCH_INDEX_NAME;
 
 export default {
   title: 'LabNow.ai',
-  url: 'https://doc.labnow.ai', // production url of the site
+  url: sidebarConfiguration.siteUrl, // production url of the site
 
   favicon: 'img/logo.svg',
   tagline: 'A platform where people and AI Agents work together',
@@ -31,11 +72,10 @@ export default {
   // Even if you don't use internationalization, you can use this field to set useful metadata like html lang.
   i18n: {
     defaultLocale: 'en',
-    locales: ['en', 'zh-CN'],
-    localeConfigs: {
-      'en': {htmlLang: 'en-US'},
-      'zh-CN': {htmlLang: 'zh-CN'},
-    },
+    locales: sidebarConfiguration.locales.map(({id}) => id),
+    localeConfigs: Object.fromEntries(
+      sidebarConfiguration.locales.map(({id, htmlLang}) => [id, {htmlLang}]),
+    ),
   },
   markdown: {
     hooks: {
@@ -43,22 +83,44 @@ export default {
     },
     mermaid: true,
   },
-
+  plugins: [
+    function preserveI18nSymlinkPaths() {
+      return {
+        name: 'preserve-i18n-symlink-paths',
+        configureWebpack() {
+          return {
+            resolve: {
+              symlinks: false,
+              alias: {
+                '@docusaurus/plugin-content-docs/client$':
+                  docsPluginClientEntry,
+                '@docusaurus/theme-common$': themeCommonEntry,
+                '@docusaurus/theme-common/internal$':
+                  themeCommonInternalEntry,
+              },
+            },
+          };
+        },
+      };
+    },
+  ],
   presets: [
     [
       'classic',
       {
         docs: {
-          path: './i18n/en/docusaurus-plugin-content-docs/current',
-          routeBasePath: 'docs',
+          path: `./i18n/en/${docsSection.sourcePath}`,
+          routeBasePath: docsSection.routeBasePath,
           sidebarPath: './sidebars.ts',
+          beforeDefaultRemarkPlugins: [remarkWikiLinks],
           editLocalizedFiles: true,
           // Please change this to your repo. Remove this to remove the "edit this page" links.
           editUrl: `https://github.com/${github_org}/${github_repo}/tree/main/${github_dir}/`,
         },
         blog: {
-          path: './i18n/en/docusaurus-plugin-content-blog',
-          routeBasePath: 'blog',
+          path: `./i18n/en/${blogSection.sourcePath}`,
+          routeBasePath: blogSection.routeBasePath,
+          beforeDefaultRemarkPlugins: [remarkWikiLinks],
           showReadingTime: true,
           editLocalizedFiles: true,
           // Please change this to your repo. Remove this to remove the "edit this page" links.

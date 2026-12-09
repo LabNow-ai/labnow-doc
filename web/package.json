@@ -1,6 +1,6 @@
 {
   "name": "labnow-doc",
-  "version": "2026.12.07",
+  "version": "2026.12.09",
   "private": true,
   "scripts": {
     "docusaurus": "docusaurus",
@@ -8,6 +8,9 @@
     "start:en": "docusaurus start -h 0.0.0.0 -p 3000 --locale en",
     "start:zh-CN": "docusaurus start -h 0.0.0.0 -p 3000 --locale zh-CN",
     "build": "docusaurus build",
+    "wiki:migrate": "node scripts/generate-wiki-sidebar.mjs --migrate",
+    "wiki:gen-sidebar": "node scripts/generate-wiki-sidebar.mjs",
+    "wiki:chk-sidebar": "node scripts/generate-wiki-sidebar.mjs --check",
     "preview:i18n": "docusaurus build && docusaurus serve -h 0.0.0.0 -p 3000",
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",
@@ -28,7 +31,13 @@
     "clsx": "^2.1.1",
     "prism-react-renderer": "^2.4.1",
     "react": "^19.2.4",
-    "react-dom": "^19.2.4"
+    "react-dom": "^19.2.4",
+    "remark-gfm": "^4.0.1",
+    "remark-mdx": "^3.1.0",
+    "remark-parse": "^11.0.0",
+    "remark-stringify": "^11.0.0",
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.0.0"
   },
   "devDependencies": {
     "@docusaurus/module-type-aliases": "latest",

@@ -1,6 +1,7 @@
 name: Deploy Docusaurus Site
 
 on:
+  gollum:
   push:
     branches: [ "main" ]
   pull_request:
@@ -25,15 +26,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: recursive
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
-      - run: |
-            cd src && npx pnpm install && npx pnpm run build
+      - name: build-docusaurus-docs
+        run: |
+            git -C doc pull --ff-only origin HEAD
+            cd web && npx pnpm install
+            npx pnpm run wiki:chk-sidebar
+            npx pnpm run build
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with: # 👇 Specify build output path
-          path: src/build
+          path: web/build
 
   deploy:
     needs: build
