@@ -29,7 +29,7 @@ function HomepageHeader() {
             <Link className={clsx('button button--primary button--lg', styles.primaryCta)} to="/docs/intro">
               {translate({
                 id: 'homepage.header.cta.quickStart',
-                message: 'Quick Start in 3 Minutes',
+                message: 'Quick Start',
               })}
             </Link>
             <Link className={clsx('button button--secondary button--lg', styles.secondaryCta)} to="/blog">

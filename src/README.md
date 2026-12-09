@@ -49,6 +49,12 @@ Recommended practice:
 - Create Chinese and English versions together for every new doc/blog post.
 - Keep the same relative path/filename across locales to make maintenance easier.
 
+### Documentation writing conventions
+
+- Use short, task-focused headings and numbered steps for procedures.
+- Keep official product spellings consistent across locales, such as TokenGrid. Use the exact menu and button labels shown in each locale, and bold them in instructions.
+- State prerequisites and availability before the steps. Indicate when a feature is in preview, requires separate enablement, or is unavailable.
+
 ### Deployment
 
 ```bash
