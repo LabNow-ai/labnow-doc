@@ -14,8 +14,6 @@ LabNow将常见的、最新的开放数据科学环境和工具封装成为了�
 - 🌍 让您的工作更容易被自己/他人`复现`——LabNow让科学研究和数据分析项目成为[可复现的工作流(reproducible pipelines)](https://doi.org/10.1038/d41586-018-07196-1)，这能让你更好地和同行[分享你的工作](https://doi.org/10.1038/515151a).
 - 🆙 能让你的算法和关键创新更容易横向、纵向扩展，LabNow让你把自己在开发环境所作的工作无缝、极其简单地部署到生产环境，如提供RESTful API、进行map/reduce操作等。
 
-![Screenshot of LabNow](https://raw.githubusercontent.com/wiki/LabNow/LabNow-hub/img/LabNow-screenshot.webp "Screenshot of LabNow")
-
 ## LabNow包含了什么
 
 LabNow封装、整理、维护了一些列的容器镜像，这些镜像包含了常见的开放AI/数据科学语言环境和安装包：Ptyhon, R, OpenJDK, NodeJS, Go, Julia, Rust等，同时封装了Jupyter Notebook / JupyterLab / VS Code / RStudio等IDE让用户便捷地进行开发、交互计算。LabNow适用于下面的应用场景：
