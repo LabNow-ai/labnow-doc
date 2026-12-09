@@ -1,7 +1,19 @@
 import {themes as prismThemes} from 'prism-react-renderer';
 import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
 import type * as Preset from '@docusaurus/preset-classic';
 import remarkWikiLinks from './remark-wiki-links.mjs';
+
+const require = createRequire(`${process.cwd()}/docusaurus.config.ts`);
+const searchThemeEntry = require.resolve('@docusaurus/theme-search-algolia');
+const searchThemeRequire = createRequire(searchThemeEntry);
+const docsPluginClientEntry = searchThemeRequire.resolve(
+  '@docusaurus/plugin-content-docs/client',
+);
+const themeCommonEntry = searchThemeRequire.resolve('@docusaurus/theme-common');
+const themeCommonInternalEntry = searchThemeRequire.resolve(
+  '@docusaurus/theme-common/internal',
+);
 
 type SidebarLocale = {
   id: string;
@@ -79,13 +91,19 @@ export default {
           return {
             resolve: {
               symlinks: false,
+              alias: {
+                '@docusaurus/plugin-content-docs/client$':
+                  docsPluginClientEntry,
+                '@docusaurus/theme-common$': themeCommonEntry,
+                '@docusaurus/theme-common/internal$':
+                  themeCommonInternalEntry,
+              },
             },
           };
         },
       };
     },
   ],
-
   presets: [
     [
       'classic',

@@ -1,9 +1,13 @@
 import {
+  closeSync,
+  constants,
   existsSync,
+  ftruncateSync,
+  openSync,
   readFileSync,
   readdirSync,
   unlinkSync,
-  writeFileSync,
+  writeSync,
 } from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -19,6 +23,9 @@ const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '../..');
 const configuration = JSON.parse(
   readFileSync(path.join(repoRoot, 'web/sidebar-sections.json'), 'utf8'),
+);
+const configuredSections = new Set(
+  configuration.sections.map(({pluginDirectory}) => pluginDirectory),
 );
 const wikiRoot = path.join(repoRoot, 'doc');
 const contentsRoot = path.join(wikiRoot, 'contents');
@@ -130,11 +137,10 @@ function verifyDiscoveredSections(locale) {
     throw new Error(`Missing locale directory: ${localeRoot}`);
   }
 
-  const configured = new Set(configuration.sections.map(({pluginDirectory}) => pluginDirectory));
   const discovered = readdirSync(localeRoot, {withFileTypes: true})
     .filter((entry) => entry.isDirectory() && entry.name.startsWith('docusaurus-plugin-content-'))
     .map((entry) => entry.name);
-  const unconfigured = discovered.filter((name) => !configured.has(name));
+  const unconfigured = discovered.filter((name) => !configuredSections.has(name));
 
   if (unconfigured.length > 0) {
     throw new Error(
@@ -220,7 +226,7 @@ function compareEntries(left, right) {
   );
 }
 
-function docsTree(locale, section, directoryPath, pageMap, relativePath = '') {
+function docsTree(directoryPath, pageMap, relativePath = '') {
   const entries = [];
 
   for (const entry of readdirSync(directoryPath, {withFileTypes: true})) {
@@ -232,7 +238,7 @@ function docsTree(locale, section, directoryPath, pageMap, relativePath = '') {
     const nextRelativePath = path.join(relativePath, entry.name);
 
     if (entry.isDirectory()) {
-      const children = docsTree(locale, section, entryPath, pageMap, nextRelativePath);
+      const children = docsTree(entryPath, pageMap, nextRelativePath);
       if (children.length === 0) {
         continue;
       }
@@ -275,7 +281,7 @@ function getBlogDate(page, relativePath) {
   return year ? `${year[1]}-01-01` : '';
 }
 
-function blogEntries(locale, section, directoryPath, pageMap) {
+function blogEntries(directoryPath, pageMap) {
   const posts = getMarkdownFiles(directoryPath).map(({filePath, relativePath}) => {
     const page = pageMap.bySource.get(path.resolve(filePath));
     if (!page) {
@@ -312,12 +318,12 @@ function blogEntries(locale, section, directoryPath, pageMap) {
     .map(([label, children]) => ({label, children}));
 }
 
-function sectionEntries(locale, section, directoryPath, pageMap) {
+function sectionEntries(section, directoryPath, pageMap) {
   if (section.strategy === 'docs' || section.strategy === 'tree') {
-    return docsTree(locale, section, directoryPath, pageMap);
+    return docsTree(directoryPath, pageMap);
   }
   if (section.strategy === 'blog') {
-    return blogEntries(locale, section, directoryPath, pageMap);
+    return blogEntries(directoryPath, pageMap);
   }
   throw new Error(`Unknown sidebar generation strategy "${section.strategy}" for ${section.id}.`);
 }
@@ -349,7 +355,7 @@ function renderSidebar(pageMap) {
         continue;
       }
 
-      const entries = sectionEntries(locale, section, directoryPath, pageMap);
+      const entries = sectionEntries(section, directoryPath, pageMap);
       if (entries.length === 0) {
         continue;
       }
@@ -397,11 +403,11 @@ function rewriteUrl(url, page, pageMap) {
   return url;
 }
 
-function rewriteMarkdownLinks(body, page, pageMap) {
+function transformMarkdownLinks(body, transformUrl) {
   const tree = markdownProcessor.parse(body.replace(/<!--\s*truncate\s*-->/g, ''));
   visit(tree, (node) => {
     if (['link', 'image', 'definition'].includes(node.type)) {
-      node.url = rewriteUrl(node.url, page, pageMap);
+      node.url = transformUrl(node.url);
       return;
     }
     if (node.type !== 'mdxJsxFlowElement' && node.type !== 'mdxJsxTextElement') {
@@ -414,11 +420,16 @@ function rewriteMarkdownLinks(body, page, pageMap) {
         ['href', 'src'].includes(attribute.name) &&
         typeof attribute.value === 'string'
       ) {
-        attribute.value = rewriteUrl(attribute.value, page, pageMap);
+        attribute.value = transformUrl(attribute.value);
       }
     }
   });
 
+  return tree;
+}
+
+function rewriteMarkdownLinks(body, page, pageMap) {
+  const tree = transformMarkdownLinks(body, (url) => rewriteUrl(url, page, pageMap));
   return String(markdownProcessor.stringify(tree)).trim();
 }
 
@@ -468,7 +479,7 @@ function migrateSourcePages(pageMap) {
         path.dirname(page.sourcePath),
         `${page.slug}${path.extname(page.sourcePath)}`,
       ),
-      content: `${source.slice(0, source.length - body.length)}${body}`,
+      content: source,
       body,
     };
   });
@@ -541,40 +552,23 @@ function planOutputs(pageMap) {
   }
 
   validateSourceLinks(pageMap);
-  const existingGenerated = new Set(generatedPageFiles());
+  const stalePages = generatedPageFiles();
   const oldSidebar = existsSync(sidebarPath) ? readFileSync(sidebarPath, 'utf8') : '';
   const sidebar = sidebarContents(oldSidebar, renderSidebar(pageMap));
 
-  return {stalePages: [...existingGenerated], sidebar};
+  return {stalePages, sidebar};
 }
 
 function validateSourceLinks(pageMap) {
   for (const page of pageMap.pages) {
-    const tree = markdownProcessor.parse(page.body.replace(/<!--\s*truncate\s*-->/g, ''));
-    visit(tree, (node) => {
-      if (['link', 'image', 'definition'].includes(node.type)) {
-        const rewritten = rewriteUrl(node.url, page, pageMap);
-        if (rewritten !== node.url) {
-          throw new Error(
-            `Use Wiki slug "${rewritten}" instead of "${node.url}" in ${page.sourceRelativePath}`,
-          );
-        }
-      } else if (node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement') {
-        for (const attribute of node.attributes || []) {
-          if (
-            attribute.type === 'mdxJsxAttribute' &&
-            ['href', 'src'].includes(attribute.name) &&
-            typeof attribute.value === 'string'
-          ) {
-            const rewritten = rewriteUrl(attribute.value, page, pageMap);
-            if (rewritten !== attribute.value) {
-              throw new Error(
-                `Use Wiki slug "${rewritten}" instead of "${attribute.value}" in ${page.sourceRelativePath}`,
-              );
-            }
-          }
-        }
+    transformMarkdownLinks(page.body, (url) => {
+      const rewritten = rewriteUrl(url, page, pageMap);
+      if (rewritten !== url) {
+        throw new Error(
+          `Use Wiki slug "${rewritten}" instead of "${url}" in ${page.sourceRelativePath}`,
+        );
       }
+      return url;
     });
   }
 }
@@ -583,8 +577,26 @@ function applyOutputs(outputs) {
   for (const filePath of outputs.stalePages) {
     unlinkSync(filePath);
   }
-  if (!existsSync(sidebarPath) || readFileSync(sidebarPath, 'utf8') !== outputs.sidebar) {
-    writeFileSync(sidebarPath, outputs.sidebar);
+  const fd = openSync(
+    sidebarPath,
+    constants.O_RDWR | constants.O_CREAT | constants.O_NOFOLLOW,
+    0o666,
+  );
+  try {
+    if (readFileSync(fd, 'utf8') !== outputs.sidebar) {
+      const content = Buffer.from(outputs.sidebar);
+      let written = 0;
+      while (written < content.length) {
+        const count = writeSync(fd, content, written, content.length - written, written);
+        if (count === 0) {
+          throw new Error(`Failed to write Wiki sidebar: ${sidebarPath}`);
+        }
+        written += count;
+      }
+      ftruncateSync(fd, content.length);
+    }
+  } finally {
+    closeSync(fd);
   }
 }
 
