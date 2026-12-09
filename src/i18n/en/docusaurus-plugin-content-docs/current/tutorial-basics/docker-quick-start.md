@@ -1,8 +1,8 @@
 ---
-sidebar_position: 5
+sidebar_position: 10
 ---
 
-# Docker Quick Start for Self-Hosting
+# Docker Quick Start: Self-Hosting LabNow
 
 ## A platform where people and AI Agents work together
 
@@ -53,7 +53,7 @@ After installing **Docker >= 19.03**, also install both
 
 - Choose a folder on your laptop/server to server as the base directory (e.g.: `/root`, `/User/me`, or `D:/work`). Use an absolute path instead of relative path -- files in this folder are visible in the environment (files outside this folder are not).
 
-- Choose an image from the [foundation stacks](tutorial-basics/labnow-stacks-1-foundation.md), such as `full-stack`. For NVIDIA GPU workloads, see the [GPU stacks](tutorial-basics/labnow-stacks-2-gpu.md), including `full-cuda`.
+- Choose an image from the [foundation stacks](labnow-stacks-1-foundation.md), such as `full-stack`. For NVIDIA GPU workloads, see the [GPU stacks](labnow-stacks-2-gpu.md), including `full-cuda`.
 Typically, choose `full-stack` for a non-GPU environment or `full-cuda` for an NVIDIA GPU environment; see the linked stack pages for details.
 
 ### 2. Start the container

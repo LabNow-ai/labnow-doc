@@ -28,4 +28,4 @@ Create a cloud Lab from a template and open its tools in your browser. This walk
 
 - Compare the environments and open Linux Desktop or Obsidian in [Lab Templates](./lab-templates.md).
 - Check availability before connecting a model provider in [TokenGrid](./tokengrid.md).
-- To run an environment on your own machine or server, see the [Docker Quick Start for Self-Hosting](./docker-quick-start.md), the [LabNow Open Docker guide](https://github.com/LabNow-ai/labnow-open#quick-start), and the [LabNow development images](./tutorial-basics/labnow-stacks-5-dev.md).
+- To run an environment on your own machine or server, start with [Docker Self-Hosting](./tutorial-basics/docker-quick-start.md), then explore the [LabNow Open Docker guide](https://github.com/LabNow-ai/labnow-open#quick-start) and [LabNow development images](./tutorial-basics/labnow-stacks-5-dev.md).

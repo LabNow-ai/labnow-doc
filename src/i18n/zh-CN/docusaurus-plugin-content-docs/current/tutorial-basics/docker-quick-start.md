@@ -1,8 +1,8 @@
 ---
-sidebar_position: 5
+sidebar_position: 10
 ---
 
-# Docker 自托管快速开始
+# Docker 快速开始：LabNow 自托管
 
 ## 人与 AI Agent 协同工作的平台
 
@@ -50,7 +50,7 @@ LabNow封装、整理、维护了一些列的容器镜像，这些镜像包含�
 
 - 选择你的工作目录`WORKDIR`，请使用绝对路径（如`/root`,`/User/me`,`D:/work`）；
 
-- 从 [Foundation 镜像列表](tutorial-basics/labnow-stacks-1-foundation.md) 中选择合适的镜像，例如 `full-stack`。NVIDIA GPU 工作负载请参阅 [GPU 镜像列表](tutorial-basics/labnow-stacks-2-gpu.md)，其中包括 `full-cuda`。
+- 从 [Foundation 镜像列表](labnow-stacks-1-foundation.md) 中选择合适的镜像，例如 `full-stack`。NVIDIA GPU 工作负载请参阅 [GPU 镜像列表](labnow-stacks-2-gpu.md)，其中包括 `full-cuda`。
 
 ### 2.准备下载和启动容器服务
 
