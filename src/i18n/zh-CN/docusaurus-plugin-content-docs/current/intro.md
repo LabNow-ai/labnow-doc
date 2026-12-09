@@ -28,4 +28,4 @@ sidebar_position: 1
 
 - 对比环境选项，了解如何打开 Linux 桌面或 Obsidian，见 [Lab 模板](./lab-templates.md)。
 - 接入模型前，先在 [TokenGrid](./tokengrid.md) 查看开放状态。
-- 如需在自己的电脑或服务器上运行环境，见 [Docker 自托管快速开始](./docker-quick-start.md)、[LabNow Open Docker 指南](https://github.com/LabNow-ai/labnow-open#quick-start)和 [LabNow 开发环境镜像](./tutorial-basics/labnow-stacks-5-dev.md)。
+- 如需在自己的电脑或服务器上运行环境，请先阅读 [Docker 自托管指南](./tutorial-basics/docker-quick-start.md)，再参考 [LabNow Open Docker 指南](https://github.com/LabNow-ai/labnow-open#quick-start)和 [LabNow 开发环境镜像](./tutorial-basics/labnow-stacks-5-dev.md)。
