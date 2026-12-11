@@ -7,6 +7,7 @@ import {
   readFileSync,
   readdirSync,
   unlinkSync,
+  writeFileSync,
   writeSync,
 } from 'node:fs';
 import path from 'node:path';
@@ -124,7 +125,9 @@ function getPageId(section, metadata, relativePath) {
     return String(metadata.id);
   }
   if (section.strategy === 'blog' && metadata.slug) {
-    return String(metadata.slug);
+    const slug = String(metadata.slug).replace(/^\/+/, '');
+    const year = String(metadata.date || '').match(/^\d{4}/)?.[0];
+    return year && !slug.startsWith(`${year}-`) ? `${year}-${slug}` : slug;
   }
 
   const pageId = removeExtension(relativePath).replace(/(^|\/)index$/i, '');
@@ -404,7 +407,9 @@ function rewriteUrl(url, page, pageMap) {
 }
 
 function transformMarkdownLinks(body, transformUrl) {
-  const tree = markdownProcessor.parse(body.replace(/<!--\s*truncate\s*-->/g, ''));
+  const markerToken = 'DOCUSAURUS_TRUNCATE_MARKER_8A1C';
+  const source = body.replace(/<!--\s*truncate\s*-->/g, `\n\n${markerToken}\n\n`);
+  const tree = markdownProcessor.parse(source);
   visit(tree, (node) => {
     if (['link', 'image', 'definition'].includes(node.type)) {
       node.url = transformUrl(node.url);
@@ -430,7 +435,9 @@ function transformMarkdownLinks(body, transformUrl) {
 
 function rewriteMarkdownLinks(body, page, pageMap) {
   const tree = transformMarkdownLinks(body, (url) => rewriteUrl(url, page, pageMap));
-  return String(markdownProcessor.stringify(tree)).trim();
+  return String(markdownProcessor.stringify(tree))
+    .replaceAll('DOCUSAURUS_TRUNCATE_MARKER_8A1C', '<!-- truncate -->')
+    .trim();
 }
 
 function addStableDocMetadata(content, page) {
