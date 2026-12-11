@@ -36,6 +36,17 @@
         "en": "Blog",
         "zh-CN": "博客"
       }
+    },
+    {
+      "id": "tech",
+      "pluginDirectory": "docusaurus-plugin-content-tech",
+      "sourcePath": "docusaurus-plugin-content-tech",
+      "routeBasePath": "tech",
+      "strategy": "blog",
+      "labels": {
+        "en": "Tech Notes",
+        "zh-CN": "Tech Notes"
+      }
     }
   ]
 }

@@ -14,6 +14,10 @@ const themeCommonEntry = searchThemeRequire.resolve('@docusaurus/theme-common');
 const themeCommonInternalEntry = searchThemeRequire.resolve(
   '@docusaurus/theme-common/internal',
 );
+const mermaidRequire = createRequire(require.resolve('@docusaurus/theme-mermaid'));
+const mermaidEntry = mermaidRequire.resolve('mermaid');
+const d3Entry = createRequire(mermaidEntry).resolve('d3');
+const d3TransitionEntry = createRequire(mermaidEntry).resolve('d3-transition');
 
 type SidebarLocale = {
   id: string;
@@ -37,9 +41,15 @@ const sidebarConfiguration = JSON.parse(
 ) as SidebarConfiguration;
 const docsSection = sidebarConfiguration.sections.find(({id}) => id === 'docs');
 const blogSection = sidebarConfiguration.sections.find(({id}) => id === 'blog');
+const techSection = sidebarConfiguration.sections.find(({id}) => id === 'tech');
+const localeFlagIndex = process.argv.indexOf('--locale');
+const cliLocale =
+  localeFlagIndex >= 0 ? process.argv[localeFlagIndex + 1] : undefined;
+const currentLocale =
+  process.env.DOCUSAURUS_CURRENT_LOCALE ?? cliLocale ?? 'en';
 
-if (!docsSection || !blogSection) {
-  throw new Error('Sidebar configuration must define docs and blog sections.');
+if (!docsSection || !blogSection || !techSection) {
+  throw new Error('Sidebar configuration must define docs, blog, and tech sections.');
 }
 
 const github_org = 'LabNow-ai';
@@ -74,7 +84,10 @@ export default {
     defaultLocale: 'en',
     locales: sidebarConfiguration.locales.map(({id}) => id),
     localeConfigs: Object.fromEntries(
-      sidebarConfiguration.locales.map(({id, htmlLang}) => [id, {htmlLang}]),
+      sidebarConfiguration.locales.map(({id, htmlLang}) => [
+        id,
+        {path: id, htmlLang, translate: true},
+      ]),
     ),
   },
   markdown: {
@@ -87,7 +100,7 @@ export default {
     function preserveI18nSymlinkPaths() {
       return {
         name: 'preserve-i18n-symlink-paths',
-        configureWebpack() {
+        configureWebpack(_config, isServer) {
           return {
             resolve: {
               symlinks: false,
@@ -97,19 +110,48 @@ export default {
                 '@docusaurus/theme-common$': themeCommonEntry,
                 '@docusaurus/theme-common/internal$':
                   themeCommonInternalEntry,
+                ...(isServer
+                  ? {
+                      mermaid$: require.resolve('./src/mermaid-server-stub.js'),
+                      'd3-transition$': require.resolve('./src/mermaid-server-stub.js'),
+                    }
+                  : {
+                      d3$: d3Entry,
+                      'd3-transition$': d3TransitionEntry,
+                    }),
               },
             },
           };
         },
       };
     },
+    [
+      '@docusaurus/plugin-content-blog',
+      {
+        id: 'tech',
+      path: `./i18n/${process.env.DOCUSAURUS_CURRENT_LOCALE ?? 'en'}/${techSection.sourcePath}`,
+        routeBasePath: 'tech',
+        beforeDefaultRemarkPlugins: [remarkWikiLinks],
+        showReadingTime: true,
+        blogSidebarCount: 'ALL',
+        blogSidebarTitle: 'Tech Notes',
+        editLocalizedFiles: true,
+        editUrl: `https://github.com/${github_org}/${github_repo}/tree/main/${github_dir}/`,
+      },
+    ],
   ],
+  clientModules: ['./src/d3-transition.js'],
+  themes: ['@docusaurus/theme-mermaid'],
   presets: [
     [
       'classic',
       {
         docs: {
-          path: `./i18n/en/${docsSection.sourcePath}`,
+          path: `./i18n/${currentLocale}/${docsSection.sourcePath}`,
+          exclude:
+            currentLocale === 'zh-CN'
+              ? ['**/en-*.{md,mdx}', '**/en-*/**']
+              : undefined,
           routeBasePath: docsSection.routeBasePath,
           sidebarPath: './sidebars.ts',
           beforeDefaultRemarkPlugins: [remarkWikiLinks],
@@ -118,7 +160,7 @@ export default {
           editUrl: `https://github.com/${github_org}/${github_repo}/tree/main/${github_dir}/`,
         },
         blog: {
-          path: `./i18n/en/${blogSection.sourcePath}`,
+          path: `./i18n/${currentLocale}/${blogSection.sourcePath}`,
           routeBasePath: blogSection.routeBasePath,
           beforeDefaultRemarkPlugins: [remarkWikiLinks],
           showReadingTime: true,
@@ -205,6 +247,12 @@ export default {
     prism: {
       theme: prismThemes.github,
       darkTheme: prismThemes.dracula,
+    },
+    mermaid: {
+      theme: {
+        light: 'neutral',
+        dark: 'dark',
+      },
     },
   } satisfies Preset.ThemeConfig,
 };
