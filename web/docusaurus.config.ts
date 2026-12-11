@@ -147,6 +147,7 @@ export default {
       items: [
         {type: 'docSidebar', label: 'Tutorial', position: 'left', sidebarId: 'tutorialSidebar',},
         {label: 'Blog', position: 'left',to: '/blog', },
+        {label: 'Tech Notes', position: 'left', to: '/tech',},
         ...(docsearch_app_id && docsearch_api_key && docsearch_index_name
           ? [{type: 'search', position: 'right'} as const]
           : []),
@@ -172,6 +173,7 @@ export default {
           items: [
             { label: 'Tutorial', to: '/docs/intro', },
             { label: 'Blog', to: '/blog', },
+            { label: 'Tech Notes', to: '/tech', },
             { label: 'Home', href: 'https://labnow.ai',},
           ],
         },
